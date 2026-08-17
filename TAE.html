@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMI & Fitness Calculator</title>
+</head>
+<body style="background:linear-gradient(to right,  #6a0dad, #ffd700);display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:Arial, sans-serif;">
+
+  <!-- Container -->
+  <div style="background:#ffffffdd;box-shadow:0 10px 25px rgba(255, 215, 0, 0.4);border-radius:20px;padding:50px;width:800px;max-width:95%;">
+    
+    <!-- Title -->
+    <h1 style="font-family:'Montserrat',sans-serif;font-size:44px;font-weight:800;text-align:center;margin-bottom:32px;letter-spacing:0.5px;color:#21096e;text-shadow:0 2px 4px rgba(0,0,0,0.1);">
+      BMI & FITNESS CALCULATOR
+    </h1>
+
+    <!-- Height Input -->
+    <div style="margin-bottom:30px;">
+      <label style="display:block;color:#374151;font-size:22px;margin-bottom:12px;">Height (cm)</label>
+      <input id="height" type="number" placeholder="Enter Your Height In CentiMeters"
+             style="width:100%;padding:15px;font-size:18px;border:2px solid #93c5fd;border-radius:12px;outline:none;">
+      <small style="color:#9aacd1;">Enter height between 50 cm and 250 cm</small>
+    </div>
+
+    <!-- Weight Input -->
+    <div style="margin-bottom:30px;">
+      <label style="display:block;color:#374151;font-size:22px;margin-bottom:12px;">Weight (kg)</label>
+      <input id="weight" type="number" placeholder="Enter Your Weight In KiloGrams"
+             style="width:100%;padding:15px;font-size:18px;border:2px solid #93c5fd;border-radius:12px;outline:none;">
+      <small style="color:#8796b3;">Enter weight between 10 kg and 300 kg</small>
+    </div>
+
+    <!-- Calculate Button -->
+    <button onclick="calculateBMI()" 
+            style="width:100%;background:#2563eb;color:#fff;padding:20px;font-size:22px;border:none;border-radius:12px;cursor:pointer;transition:all 0.3s ease;">
+      Calculate BMI
+    </button>
+
+    <!-- Result Section -->
+    <div id="result" style="margin-top:30px;text-align:center;font-size:26px;font-weight:bold;color:#111827;"></div>
+    <div id="badge" style="margin-top:20px;display:flex;justify-content:center;"></div>
+
+    <!-- Progress Bar -->
+    <div style="margin-top:40px;">
+      <div style="background:#e5e7eb;height:30px;border-radius:15px;overflow:hidden;">
+        <div id="progress" style="height:30px;width:0;background:#2563eb;transition:width 0.5s ease;"></div>
+      </div>
+    </div>
+
+    <!-- Dynamic Tips Section -->
+    <div id="tips" style="margin-top:40px;padding:20px;background:#f9fafb;border-radius:12px;box-shadow:0 5px 15px rgba(0,0,0,0.1);">
+      <h2 style="font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: bold; margin-bottom: 15px; color: #111827;">
+  Fitness Tips
+</h2>
+
+      <div id="tipsContent" style="font-size:18px;color:#374151;line-height:1.6;"></div>
+    </div>
+
+  </div>
+
+  <script>
+    function calculateBMI() {
+      const height = parseFloat(document.getElementById("height").value);
+      const weight = parseFloat(document.getElementById("weight").value);
+
+      // Validation
+      if (!height || !weight) {
+        document.getElementById("result").innerHTML = 
+  "<span style='font-size:40px; color:#dc2626; vertical-align:middle;'>&#9888;</span> Please Fill the both Fields to get Correct Results.";
+        document.getElementById("badge").innerHTML = "";
+        document.getElementById("progress").style.width = "0";
+        document.getElementById("tipsContent").innerHTML = "";
+        return;
+      }
+
+      if (height < 50 || height > 250 || weight < 10 || weight > 300) {
+        document.getElementById("result").innerHTML = 
+  "<span style='font-size:40px; color:#dc2626; vertical-align:middle;'>&#9888;</span> Please Enter some Realistic Values.";
+        document.getElementById("badge").innerHTML = "";
+        document.getElementById("progress").style.width = "0";
+        document.getElementById("tipsContent").innerHTML = "";
+        return;
+      }
+
+      // BMI Calculation
+      const bmi = (weight / ((height / 100) ** 2)).toFixed(2);
+      let category = "";
+      let badgeStyle = "";
+      let progressColor = "";
+      let tipsHTML = "";
+
+      if (bmi < 18.5) {
+        category = "Underweight";
+        badgeStyle = "background:#facc15;color:black;font-size:22px;padding:12px 24px;border-radius:9999px;box-shadow:0 5px 15px rgba(0,0,0,0.2);";
+        progressColor = "#facc15";
+        tipsHTML = `
+          <ul style="list-style-type:disc;padding-left:20px;">
+            <li>Increase calorie intake with healthy foods like nuts, avocados, and whole grains.</li>
+            <li>Eat more frequently — 5 to 6 small meals a day.</li>
+            <li>Include protein-rich foods to build muscle mass.</li>
+            <li>Do strength training exercises to gain healthy weight.</li>
+            <li>Avoid junk food — focus on nutrient-dense meals.</li>
+          </ul>
+        `;
+      } else if (bmi >= 18.5 && bmi < 24.9) {
+        category = "Normal";
+        badgeStyle = "background:#22c55e;color:white;font-size:22px;padding:12px 24px;border-radius:9999px;box-shadow:0 5px 15px rgba(0,0,0,0.2);";
+        progressColor = "#22c55e";
+        tipsHTML = `
+          <ul style="list-style-type:disc;padding-left:20px;">
+            <li>Maintain a balanced diet with fruits, vegetables, and lean proteins.</li>
+            <li>Exercise regularly — mix cardio and strength training.</li>
+            <li>Stay hydrated and drink at least 2 liters of water daily.</li>
+            <li>Get 7–8 hours of sleep for recovery and energy.</li>
+            <li>Keep stress levels low with meditation or hobbies.</li>
+          </ul>
+        `;
+      } else if (bmi >= 25 && bmi < 29.9) {
+        category = "Overweight";
+        badgeStyle = "background:#f97316;color:white;font-size:22px;padding:12px 24px;border-radius:9999px;box-shadow:0 5px 15px rgba(0,0,0,0.2);";
+        progressColor = "#f97316";
+        tipsHTML = `
+          <ul style="list-style-type:disc;padding-left:20px;">
+            <li>Reduce calorie intake by avoiding sugary drinks and fast food.</li>
+            <li>Increase physical activity — aim for 45 minutes daily.</li>
+            <li>Focus on portion control and mindful eating.</li>
+            <li>Include more fiber-rich foods like vegetables and legumes.</li>
+            <li>Track progress with a fitness journal or app.</li>
+          </ul>
+        `;
+      } else {
+        category = "Obese";
+        badgeStyle = "background:#dc2626;color:white;font-size:22px;padding:12px 24px;border-radius:9999px;box-shadow:0 5px 15px rgba(0,0,0,0.2);";
+        progressColor = "#dc2626";
+        tipsHTML = `
+          <ul style="list-style-type:disc;padding-left:20px;">
+            <li>Consult a healthcare professional for personalized guidance.</li>
+            <li>Adopt a calorie deficit diet with nutrient-dense foods.</li>
+            <li>Engage in low-impact exercises like walking, swimming, or cycling.</li>
+            <li>Limit processed foods and refined sugars.</li>
+            <li>Set realistic goals and celebrate small achievements.</li>
+          </ul>
+        `;
+      }
+
+      // Show Result
+      document.getElementById("result").innerHTML = `Your BMI is <strong>${bmi}</strong>`;
+      document.getElementById("badge").innerHTML = `<span style="${badgeStyle}">${category}</span>`;
+
+      // Progress Bar (scaled to BMI value)
+      let progressWidth = Math.min((bmi / 40) * 100, 100); // cap at 100%
+      document.getElementById("progress").style.width = progressWidth + "%";
+      document.getElementById("progress").style.background = progressColor;
+
+      // Show Tips
+      document.getElementById("tipsContent").innerHTML = tipsHTML;
+    }
+  </script>  
+</body>
+</html>
+ 
